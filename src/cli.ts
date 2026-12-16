@@ -371,23 +371,29 @@ program
     "Read Tool arguments JSON object from a file; - reads stdin",
   )
   .action(
-    async (opts: { server: string; tool: string; args?: string; argsFile?: string }) => {
-    try {
-      // Resolve and validate arguments before any connect attempt.
-      const parsedArgs = await resolveCallToolArgs(
-        { args: opts.args, argsFile: opts.argsFile },
-        nodeArgsIO,
-      );
+    async (opts: {
+      server: string;
+      tool: string;
+      args?: string;
+      argsFile?: string;
+    }) => {
+      try {
+        // Resolve and validate arguments before any connect attempt.
+        const parsedArgs = await resolveCallToolArgs(
+          { args: opts.args, argsFile: opts.argsFile },
+          nodeArgsIO,
+        );
 
-      const pretty = program.opts<{ pretty?: boolean }>().pretty === true;
-      const entry = resolveServer(opts.server);
-      const result = await callToolOnServer(entry, opts.tool, parsedArgs);
-      writeJson(result, { pretty });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      writeError(message);
-    }
-  });
+        const pretty = program.opts<{ pretty?: boolean }>().pretty === true;
+        const entry = resolveServer(opts.server);
+        const result = await callToolOnServer(entry, opts.tool, parsedArgs);
+        writeJson(result, { pretty });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        writeError(message);
+      }
+    },
+  );
 
 if (process.argv.slice(2).length === 0) {
   program.outputHelp();

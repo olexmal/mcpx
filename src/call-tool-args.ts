@@ -6,6 +6,9 @@
 
 import { readFile } from "node:fs/promises";
 
+/** Value of --args-file that reads from stdin instead of a path. */
+const STDIN_PATH = "-";
+
 export interface ArgsIO {
   readFile(path: string): Promise<string>;
   readStdin(): Promise<string>;
@@ -48,12 +51,12 @@ async function readRaw(sources: ArgsSources, io: ArgsIO): Promise<RawInput> {
   if (sources.args !== undefined && sources.argsFile !== undefined) {
     throw new Error("Use either --args or --args-file, not both");
   }
-  if (sources.argsFile === "-") {
+  if (sources.argsFile === STDIN_PATH) {
     if (io.stdinIsTTY) {
-      throw new Error("--args-file - expects piped input on stdin");
+      throw new Error(`--args-file ${STDIN_PATH} expects piped input on stdin`);
     }
-    const text = requireNonEmpty(await io.readStdin(), "--args-file -");
-    return { text, source: "--args-file -" };
+    const source = `--args-file ${STDIN_PATH}`;
+    return { text: requireNonEmpty(await io.readStdin(), source), source };
   }
   if (sources.argsFile !== undefined) {
     let text: string;
