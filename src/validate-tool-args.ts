@@ -49,7 +49,7 @@ export function assertArgsMatchInputSchema(
     validate = ajv.compile(inputSchema);
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
-    throw new Error(`Unusable inputSchema: ${detail}`);
+    throw new Error(`Unusable inputSchema: ${detail}`, { cause: err });
   }
 
   if (!validate(args)) {
