@@ -99,7 +99,7 @@ export function mergeServers(
       assertValidTransport(entry);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      throw new Error(`${n}: ${message}`);
+      throw new Error(`${n}: ${message}`, { cause: err });
     }
   }
 

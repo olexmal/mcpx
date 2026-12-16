@@ -38,7 +38,7 @@ describe("probeServer", () => {
   });
 
   it("fails with timeout message when Probe exceeds budget", async () => {
-    hang = createServer((_req, _res) => {
+    hang = createServer(() => {
       // Never respond — Probe must hit timeoutMs.
     });
     await new Promise<void>((resolve) => {

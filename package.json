@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "npm run build && vitest run",
     "test:watch": "vitest",
-    "pack:agent-guide": "node scripts/pack-agent-guide.mjs"
+    "pack:agent-guide": "node scripts/pack-agent-guide.mjs",
+    "lint": "eslint ."
   },
   "engines": {
     "node": ">=20"
@@ -32,8 +33,11 @@
     "commander": "^13.1.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^22.15.3",
+    "eslint": "^10.17.0",
     "typescript": "^5.8.3",
+    "typescript-eslint": "^8.76.0",
     "vitest": "^3.1.2"
   }
 }
