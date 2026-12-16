@@ -18,6 +18,7 @@ mcpx --help
 | :--- | :--- |
 | `mcpx/AGENT_GUIDE.md` | **Agent Guide** — canonical, agent-agnostic instructions |
 | `.cursor/rules/mcpx.mdc` | **Cursor Adapter** (`alwaysApply: true`) — points at the Guide |
+| `.claude/rules/mcpx.md` | **Claude Code Adapter** (no `paths`, so it loads every session) — points at the Guide |
 | `AGENTS.mcpx.md` | **Adapter snippet** — append into your `AGENTS.md` (never overwrite blindly) |
 | `README.md` | This file |
 
@@ -26,8 +27,9 @@ mcpx --help
 From the project root (the repo your agent works in):
 
 1. Copy `mcpx/AGENT_GUIDE.md` → `mcpx/AGENT_GUIDE.md`
-2. Copy `.cursor/rules/mcpx.mdc` → `.cursor/rules/mcpx.mdc` (create `.cursor/rules/` if needed)
-3. If you use `AGENTS.md`: **append** the contents of `AGENTS.mcpx.md` to your existing file. If you do not have `AGENTS.md`, you may rename/copy the snippet to `AGENTS.md` or keep the filename and reference it from your agent docs.
+2. For Cursor: copy `.cursor/rules/mcpx.mdc` → `.cursor/rules/mcpx.mdc` (create `.cursor/rules/` if needed).
+3. For Claude Code: copy `.claude/rules/mcpx.md` → `.claude/rules/mcpx.md` (create `.claude/rules/` if needed).
+4. If you use `AGENTS.md`: **append** the contents of `AGENTS.mcpx.md` to your existing file. If you do not have `AGENTS.md`, you may rename/copy the snippet to `AGENTS.md` or keep the filename and reference it from your agent docs.
 
 Do not commit secrets into Config; this pack does not include `~/.mcpx/mcp.json`.
 

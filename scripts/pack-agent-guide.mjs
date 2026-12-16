@@ -50,6 +50,7 @@ const required = [
   path.join(src, "AGENT_GUIDE.md"),
   path.join(src, "adapters", "cursor", "mcpx.mdc"),
   path.join(src, "adapters", "AGENTS.mcpx.md"),
+  path.join(src, "adapters", "claude", "mcpx.md"),
 ];
 for (const f of required) {
   if (!fs.existsSync(f)) {
@@ -70,6 +71,10 @@ copyFile(
 copyFile(
   path.join(src, "adapters", "cursor", "mcpx.mdc"),
   path.join(staging, ".cursor", "rules", "mcpx.mdc"),
+);
+copyFile(
+  path.join(src, "adapters", "claude", "mcpx.md"),
+  path.join(staging, ".claude", "rules", "mcpx.md"),
 );
 copyFile(
   path.join(src, "adapters", "AGENTS.mcpx.md"),

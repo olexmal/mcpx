@@ -12,7 +12,7 @@ AI agents (Cursor and similar) often cannot use MCP servers that administration 
 2. `mcpx list-tools --server <name>` — discover Tools on one Server
 3. `mcpx call-tool --server <name> …` — invoke a Tool
 
-It is **not** an MCP server, proxy, or Cursor config injector. Domain language lives in [`CONTEXT.md`](./CONTEXT.md).
+It is **not** an MCP server, proxy, or Cursor config injector. Domain language lives in [`GLOSSARY.md`](./GLOSSARY.md).
 
 ## Config
 
