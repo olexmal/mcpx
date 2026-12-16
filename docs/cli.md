@@ -381,6 +381,8 @@ Call a Tool on one configured Server (live MCP connection).
 ```bash
 mcpx call-tool --server <name> --tool <tool> --args '<json>'
 mcpx call-tool -s <name> -t <tool> --args '{}'
+mcpx call-tool -s <name> -t <tool> --args-file ./args.json
+cat args.json | mcpx call-tool -s <name> -t <tool> --args-file -
 ```
 
 | Option | Required | Description |
@@ -388,8 +390,13 @@ mcpx call-tool -s <name> -t <tool> --args '{}'
 | `-s`, `--server <name>` | yes | Server name in Config |
 | `-t`, `--tool <name>` | yes | Tool name |
 | `--args <json>` | no | Tool arguments as a JSON **object** (default: `{}`) |
+| `--args-file <path>` | no | Read Tool arguments from a file. `-` reads stdin. |
 
-`--args` must be a JSON **object** (not an array or primitive). That check runs **before connect**. Invalid JSON or non-object ⇒ stderr + exit 1.
+Use either `--args` or `--args-file`, not both. Passing both ⇒ stderr + exit 1, **before connect**.
+
+`--args-file` reads UTF-8 text. A leading byte-order mark is ignored. A relative path resolves from the current working directory. Empty or whitespace-only input is an error. A missing, unreadable, or directory path is an error, and the message names the path. With `--args-file -` and no piped input (stdin is a terminal), the command fails immediately instead of waiting.
+
+`--args` and `--args-file` contents must be a JSON **object** (not an array or primitive). That check runs **before connect**. Invalid JSON or non-object ⇒ stderr + exit 1. Parse errors from a file name the file.
 
 After connect, in the same session, mcpx lists Tools (same as `list-tools`, no pagination walk), then:
 

@@ -10,6 +10,7 @@ import {
   saveServers,
   type ServerConfig,
 } from "./config.js";
+import { nodeArgsIO, resolveCallToolArgs } from "./call-tool-args.js";
 import { runDoctor } from "./doctor.js";
 import { callToolOnServer, listToolsOnServer, probeServer } from "./mcp-client.js";
 import { writeError, writeJson } from "./output.js";
@@ -364,31 +365,23 @@ program
   .description("Call a Tool on a Server")
   .requiredOption("-s, --server <name>", "Server name")
   .requiredOption("-t, --tool <name>", "Tool name")
-  .option("--args <json>", "Tool arguments as JSON", "{}")
-  .action(async (opts: { server: string; tool: string; args: string }) => {
+  .option("--args <json>", "Tool arguments as JSON object (default: {})")
+  .option(
+    "--args-file <path>",
+    "Read Tool arguments JSON object from a file; - reads stdin",
+  )
+  .action(
+    async (opts: { server: string; tool: string; args?: string; argsFile?: string }) => {
     try {
-      // Validate --args before any connect attempt.
-      let parsedArgs: unknown;
-      try {
-        parsedArgs = JSON.parse(opts.args) as unknown;
-      } catch {
-        throw new Error(`Invalid JSON for --args: ${opts.args}`);
-      }
-      if (
-        parsedArgs === null ||
-        typeof parsedArgs !== "object" ||
-        Array.isArray(parsedArgs)
-      ) {
-        throw new Error("--args must be a JSON object");
-      }
+      // Resolve and validate arguments before any connect attempt.
+      const parsedArgs = await resolveCallToolArgs(
+        { args: opts.args, argsFile: opts.argsFile },
+        nodeArgsIO,
+      );
 
       const pretty = program.opts<{ pretty?: boolean }>().pretty === true;
       const entry = resolveServer(opts.server);
-      const result = await callToolOnServer(
-        entry,
-        opts.tool,
-        parsedArgs as Record<string, unknown>,
-      );
+      const result = await callToolOnServer(entry, opts.tool, parsedArgs);
       writeJson(result, { pretty });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

@@ -1941,3 +1941,152 @@ describe("mcpx doctor (CLI wiring)", () => {
     expect(add.stdout).toBe("");
   });
 });
+
+describe("mcpx call-tool --args-file / stdin", () => {
+  const stubPath = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "fixtures/stub-mcp-server.mjs",
+  );
+  const formatPath = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "fixtures/stub-mcp-format.mjs",
+  );
+
+  async function writeConfig(
+    servers: Record<string, unknown>,
+  ): Promise<{ dir: string; configPath: string }> {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "mcpx-"));
+    const configPath = path.join(dir, "mcp.json");
+    await writeFile(configPath, JSON.stringify({ mcpServers: servers }));
+    return { dir, configPath };
+  }
+
+  // Command that would fail if the CLI ever tried to connect.
+  const brokenServer = {
+    command: process.execPath,
+    args: ["-e", "process.exit(1)"],
+  };
+
+  it("reads --args-file and calls the Tool", async () => {
+    const { dir, configPath } = await writeConfig({
+      stub: { command: process.execPath, args: [stubPath] },
+    });
+    const argsFile = path.join(dir, "args.json");
+    await writeFile(argsFile, '{"message":"from file"}');
+
+    const result = await runMcpx(
+      ["call-tool", "-s", "stub", "-t", "echo", "--args-file", argsFile],
+      { mcpConfig: configPath },
+    );
+    expect(result.exitCode).toBe(0);
+    expect(result.stderr).toBe("");
+    const payload = JSON.parse(result.stdout) as {
+      content: Array<{ type: string; text: string }>;
+    };
+    expect(payload.content).toEqual([{ type: "text", text: "from file" }]);
+  });
+
+  it("reads piped stdin for --args-file -", async () => {
+    const { configPath } = await writeConfig({
+      stub: { command: process.execPath, args: [stubPath] },
+    });
+
+    const result = await runMcpx(
+      ["call-tool", "-s", "stub", "-t", "echo", "--args-file", "-"],
+      { mcpConfig: configPath, stdin: '{"message":"from stdin"}' },
+    );
+    expect(result.exitCode).toBe(0);
+    const payload = JSON.parse(result.stdout) as {
+      content: Array<{ type: string; text: string }>;
+    };
+    expect(payload.content).toEqual([{ type: "text", text: "from stdin" }]);
+  });
+
+  it("rejects --args with --args-file before connecting", async () => {
+    const { dir, configPath } = await writeConfig({ broken: brokenServer });
+    const argsFile = path.join(dir, "args.json");
+    await writeFile(argsFile, "{}");
+
+    const result = await runMcpx(
+      [
+        "call-tool",
+        "-s",
+        "broken",
+        "-t",
+        "echo",
+        "--args",
+        "{}",
+        "--args-file",
+        argsFile,
+      ],
+      { mcpConfig: configPath },
+    );
+    expect(result.exitCode).not.toBe(0);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toMatch(/not both/i);
+    expect(result.stderr).not.toMatch(/connect|spawn|Connection closed/i);
+  });
+
+  it("names the path when --args-file is missing, before connecting", async () => {
+    const { dir, configPath } = await writeConfig({ broken: brokenServer });
+    const missing = path.join(dir, "missing.json");
+
+    const result = await runMcpx(
+      ["call-tool", "-s", "broken", "-t", "echo", "--args-file", missing],
+      { mcpConfig: configPath },
+    );
+    expect(result.exitCode).not.toBe(0);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toContain(`Cannot read --args-file ${missing}`);
+    expect(result.stderr).not.toMatch(/connect|spawn|Connection closed/i);
+  });
+
+  it("fails on empty piped stdin", async () => {
+    const { configPath } = await writeConfig({ broken: brokenServer });
+
+    const result = await runMcpx(
+      ["call-tool", "-s", "broken", "-t", "echo", "--args-file", "-"],
+      { mcpConfig: configPath, stdin: "   \n" },
+    );
+    expect(result.exitCode).not.toBe(0);
+    expect(result.stderr).toMatch(/--args-file - is empty/);
+  });
+
+  it("names the file when its JSON is invalid", async () => {
+    const { dir, configPath } = await writeConfig({ broken: brokenServer });
+    const argsFile = path.join(dir, "bad.json");
+    await writeFile(argsFile, "{not json");
+
+    const result = await runMcpx(
+      ["call-tool", "-s", "broken", "-t", "echo", "--args-file", argsFile],
+      { mcpConfig: configPath },
+    );
+    expect(result.exitCode).not.toBe(0);
+    expect(result.stderr).toMatch(/Invalid JSON in --args-file/);
+    expect(result.stderr).not.toMatch(/connect|spawn|Connection closed/i);
+  });
+
+  it("validates --args-file contents against the Tool inputSchema", async () => {
+    const { dir, configPath } = await writeConfig({
+      fmt: { command: process.execPath, args: [formatPath] },
+    });
+    const argsFile = path.join(dir, "bad-email.json");
+    await writeFile(argsFile, '{"email":"not-an-email"}');
+
+    const result = await runMcpx(
+      [
+        "call-tool",
+        "-s",
+        "fmt",
+        "-t",
+        "email_check",
+        "--args-file",
+        argsFile,
+      ],
+      { mcpConfig: configPath },
+    );
+    expect(result.exitCode).not.toBe(0);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toMatch(/Invalid --args/);
+  });
+});
