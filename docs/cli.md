@@ -456,6 +456,8 @@ If the MCP Server (e.g. IntelliJ) listens on **Windows** `127.0.0.1`, a `mcpx` p
 | Invalid Config JSON | `Invalid JSON in Config file: …` |
 | Duplicate Server on add | `Server already exists (duplicate name): …` |
 | Unknown Server | `Server not found (unknown name): …` |
+| `server update` with no field flag | `Nothing to update: pass at least one field flag …` |
+| `server update` transport switch | `Cannot set --url on stdio Server …` / `Cannot set --command on HTTP Server …` |
 | Neither / both transports | `Server must have either …` / `must not have both …` |
 | Bad `--args` / `--env` / `--headers` JSON | `Invalid JSON for --…` or type mismatch |
 | `--args` fails Tool `inputSchema` | `Invalid --args: …` |

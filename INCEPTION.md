@@ -59,6 +59,7 @@ Noun-first surface:
 mcpx server list
 mcpx server add --name local-db --description "…" --command node --args '["/path/to/server.js"]'
 mcpx server add --from-file snippet.json          # or --from-clipboard: merge mcpServers snippet
+mcpx server update <name> --description "…"       # change only the given fields
 mcpx server remove <name>
 ```
 
