@@ -36,6 +36,7 @@ mcpx [-c|--config <path>] [--pretty] <command>
 
 mcpx server list
 mcpx server add [options]
+mcpx server update <name> [options]
 mcpx server remove <name>
 mcpx list-tools --server <name>
 mcpx call-tool --server <name> --tool <name> [--args <json>]
@@ -75,7 +76,7 @@ mcpx --pretty list-tools -s db
 | **exit 0** | Success |
 | **exit 1** | Any failure (usage, Config, connect, tool error). **`doctor` exception:** exit 1 still prints the JSON report on stdout when per-Server checks failed; stderr stays empty for those cases. |
 
-Successful mutating commands (`server add`, `server remove`) write nothing on success.
+Successful mutating commands (`server add`, `server update`, `server remove`) write nothing on success.
 
 ### Success JSON shapes
 
@@ -314,6 +315,34 @@ If all fail ⇒ error.
 
 ---
 
+### `mcpx server update <name>`
+
+Change fields of a configured Server without remove + add. Only the flags you pass change; other fields keep their values.
+
+| Flag | Applies to |
+| :--- | :--- |
+| `--description <text>` | any Server (Purpose) |
+| `--command <cmd>` | stdio Server |
+| `--args <json>` | stdio Server (JSON array) |
+| `--env <json>` | stdio Server (JSON object) |
+| `--url <url>` | HTTP Server |
+| `--headers <json>` | HTTP Server (JSON object) |
+
+```bash
+mcpx server update db --description "Read-only replica"
+mcpx server update intellij --url http://127.0.0.1:64343/mcp --headers '{"Authorization":"Bearer …"}'
+```
+
+Rules:
+
+- **Transport cannot change in place.** `--url` on a stdio Server, or `--command` on an HTTP Server, is an error. Use `server remove`, then `server add`.
+- At least one field flag is required; otherwise it is an error.
+- The updated entry is validated before anything is written. A failed update leaves Config unchanged.
+- Unknown name ⇒ stderr + exit 1.
+- Success ⇒ no stdout, same as `server add` and `server remove`.
+
+---
+
 ### `mcpx server remove <name>`
 
 Remove a Server from Config by name.
@@ -427,6 +456,8 @@ If the MCP Server (e.g. IntelliJ) listens on **Windows** `127.0.0.1`, a `mcpx` p
 | Invalid Config JSON | `Invalid JSON in Config file: …` |
 | Duplicate Server on add | `Server already exists (duplicate name): …` |
 | Unknown Server | `Server not found (unknown name): …` |
+| `server update` with no field flag | `Nothing to update: pass at least one field flag …` |
+| `server update` transport switch | `Cannot set --url on stdio Server …` / `Cannot set --command on HTTP Server …` |
 | Neither / both transports | `Server must have either …` / `must not have both …` |
 | Bad `--args` / `--env` / `--headers` JSON | `Invalid JSON for --…` or type mismatch |
 | `--args` fails Tool `inputSchema` | `Invalid --args: …` |
@@ -461,6 +492,7 @@ mcpx server add --name db --command npx --args '["-y","@example/db-mcp"]'
 mcpx server add --name idea --url http://127.0.0.1:64342/stream
 mcpx server add --from-file snippet.json
 mcpx server add --from-clipboard
+mcpx server update db --description "Read-only replica"
 mcpx server remove db
 
 # Tools

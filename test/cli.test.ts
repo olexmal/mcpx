@@ -15,7 +15,7 @@ describe("mcpx CLI harness", () => {
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toMatch(/Usage:/i);
     expect(result.stdout).toMatch(/server/);
-    expect(result.stdout).toMatch(/list \| add \| remove/);
+    expect(result.stdout).toMatch(/list \| add \| update \| remove/);
     expect(result.stdout).toMatch(/list-tools/);
     expect(result.stdout).toMatch(/call-tool/);
     expect(result.stdout).toMatch(/doctor/);

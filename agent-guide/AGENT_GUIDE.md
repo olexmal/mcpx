@@ -91,8 +91,11 @@ Empty Config (`{}` / empty `mcpServers`) ⇒ empty Server list (does not fall th
 mcpx server add --name <name> --description "<Purpose>" --url <http-url>
 mcpx server add --name <name> --command <cmd> --args '<json-array>'
 mcpx server add --from-file snippet.json
+mcpx server update <name> --description "<Purpose>"   # only the given fields change
 mcpx server remove <name>
 ```
+
+To change a Server's transport, remove it and add it again: `server update` cannot switch between `--command` and `--url`.
 
 Prefer JetBrains **Copy HTTP Stream** (Streamable HTTP) over SSE config.
 

@@ -115,6 +115,7 @@ mcpx server list
 mcpx server add --name … --command … | --url …
 mcpx server add --from-file <path>
 mcpx server add --from-clipboard
+mcpx server update <name> --description … | --url … | --command … | …
 mcpx server remove <name>
 mcpx list-tools --server <name>
 mcpx call-tool --server <name> --tool <tool> --args '<json>'
