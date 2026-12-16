@@ -19,6 +19,8 @@ export async function runMcpx(
     mcpConfig?: string;
     /** Working directory for the CLI process (default: repo root). */
     cwd?: string;
+    /** Written to the child's stdin, then closed. Omitted → stdin closed empty. */
+    stdin?: string;
   } = {},
 ): Promise<RunResult> {
   const env: NodeJS.ProcessEnv = { ...process.env, ...options.env };
@@ -42,6 +44,10 @@ export async function runMcpx(
     child.stderr.on("data", (chunk: Buffer) => {
       stderr += chunk.toString();
     });
+    child.stdin.on("error", () => {
+      // Child may exit before reading stdin; ignore EPIPE.
+    });
+    child.stdin.end(options.stdin ?? "");
     child.on("error", reject);
     child.on("close", (exitCode) => {
       resolve({ exitCode, stdout, stderr });

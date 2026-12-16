@@ -16,6 +16,10 @@ _Avoid_: Capabilities dump, tool list, description-as-live-probe
 An MCP tool exposed by a Server. Discovered and invoked only in the scope of one chosen Server. Listing or calling Tools always requires an explicit Server name. v1 exposes only Tools (not resources or prompts).
 _Avoid_: Cross-server aggregate tool, global tool name, omitting `--server`, resources/prompts in v1
 
+**Tool arguments**:
+The JSON object passed to a Tool when it is called. Supplied inline, from a file, or from stdin. Validated against the Tool's input schema before the call.
+_Avoid_: args-as-server-config, the stdio `args` array
+
 **Config**:
 The active `mcp.json` mcpx reads and writes after resolution. Same semantics as a normal MCP `mcpServers` map, with an optional user-authored Purpose (`description`) per Server. Servers are added by pasting/merging a JSON snippet (e.g. IntelliJ Copy HTTP Stream/Stdio Config) or via flag-based `mcpx server add`; changed in place with `mcpx server update` (transport cannot switch); removed with `mcpx server remove`. Hand-editing remains valid. Explicit override wins: `--config` if set, else `MCPX_CONFIG` if set; else Project Config if that file exists; else User Config. Replace only — never merge maps.
 _Avoid_: Editing Cursor/IDE mcp.json, `config.json` as the filename, paste-only or flags-only as the sole path, merging User and Project maps
