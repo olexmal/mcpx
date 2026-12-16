@@ -1,7 +1,10 @@
 ---
 description: Warm-precise voice and structure for human-facing mcpx docs (README, docs/, product maps)
-globs: README.md,docs/**/*.md,FEATURES.md,INCEPTION.md
-alwaysApply: false
+paths:
+  - "README.md"
+  - "docs/**/*.md"
+  - "FEATURES.md"
+  - "INCEPTION.md"
 ---
 
 # Human-facing docs (warm-precise)
@@ -16,9 +19,9 @@ Write clear, confident, human prose. Short sentences. No jokes, marketing taglin
 
 ## Domain terms
 
-Capitalize per `CONTEXT.md`: Server, Purpose, Tool, Config, Output, Agent Guide, Adapter, Transport.
+Capitalize per `GLOSSARY.md`: Server, Purpose, Tool, Config, Output, Agent Guide, Adapter, Transport.
 
-`CONTEXT.md` itself stays definitional — do not warm-rewrite the glossary when polishing landing docs.
+`GLOSSARY.md` itself stays definitional — do not warm-rewrite the glossary when polishing landing docs.
 
 ## Landing / README shape
 
@@ -27,7 +30,7 @@ Capitalize per `CONTEXT.md`: Server, Purpose, Tool, Config, Output, Agent Guide,
 - Prefer scannable sections; avoid encyclopedia walls on landing pages.
 - One mental-model mermaid diagram when it clarifies the agent loop (list Servers → list Tools → call Tool). No decorative diagrams.
 - Honest badges only (no aspirational npm/CI). Stack details belong in a footer, not the hero.
-- Use a See also for glossary (`CONTEXT.md`), shipped/won’t (`FEATURES.md`), and backlog (GitHub issues) — don’t bury the product hook under link dumps.
+- Use a See also for glossary (`GLOSSARY.md`), shipped/won't (`FEATURES.md`), and backlog (GitHub issues) — don't bury the product hook under link dumps.
 
 ```markdown
 <!-- ❌ BAD -->
@@ -36,7 +39,7 @@ Capitalize per `CONTEXT.md`: Server, Purpose, Tool, Config, Output, Agent Guide,
 
 <!-- ✅ GOOD -->
 Shell CLI that reaches configured MCP Servers by running commands.
-See also: [CONTEXT.md](./CONTEXT.md), [FEATURES.md](./FEATURES.md) (shipped / won’t), [GitHub issues](https://github.com/olexmal/mcpx/issues) (backlog). Full CLI: [docs/cli.md](./docs/cli.md).
+See also: [GLOSSARY.md](./GLOSSARY.md), [FEATURES.md](./FEATURES.md) (shipped / won't), [GitHub issues](https://github.com/olexmal/mcpx/issues) (backlog). Full CLI: [docs/cli.md](./docs/cli.md).
 ```
 
 ## ADRs (`docs/adr/`)

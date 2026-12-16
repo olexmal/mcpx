@@ -1,7 +1,8 @@
 ---
 description: Dry, instruction-dense Markdown for Agent Guide and Adapters
-globs: agent-guide/**/*.md,agent-guide/**/*.mdc
-alwaysApply: false
+paths:
+  - "agent-guide/**/*.md"
+  - "agent-guide/**/*.mdc"
 ---
 
 # Agent-facing Markdown (stay dry)
@@ -15,7 +16,7 @@ Write dry, reliable, instruction-dense prose. Optimize for correct agent behavio
 
 ## Domain terms
 
-Match `CONTEXT.md`: Server, Purpose, Tool, Config, Output, Agent Guide, Adapter, Transport.
+Match `GLOSSARY.md`: Server, Purpose, Tool, Config, Output, Agent Guide, Adapter, Transport.
 
 ## Preserve the contract
 

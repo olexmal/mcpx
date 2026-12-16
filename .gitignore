@@ -3,3 +3,4 @@ dist/
 dist-agent-guide/
 *.tsbuildinfo
 .DS_Store
+.claude/settings.local.json

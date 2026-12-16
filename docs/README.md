@@ -7,4 +7,4 @@
 | [Agent Guide pack](../agent-guide/) | Redistributable Agent Guide + Adapters (zipped on GitHub Releases) |
 | [ADR 0001 — Agent Guide pack](./adr/0001-agent-guide-pack.md) | Why destination-shaped zip + thin Adapters |
 
-Domain language: [`../CONTEXT.md`](../CONTEXT.md). Product intent: [`../INCEPTION.md`](../INCEPTION.md). Quick start: [`../README.md`](../README.md).
+Domain language: [`../GLOSSARY.md`](../GLOSSARY.md). Product intent: [`../INCEPTION.md`](../INCEPTION.md). Quick start: [`../README.md`](../README.md).

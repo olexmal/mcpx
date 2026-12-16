@@ -124,13 +124,13 @@ Full flag reference: [`docs/cli.md`](./docs/cli.md).
 
 ## Agent Guide
 
-Redistributable instructions for shell-capable agents (Agent Guide + Cursor / `AGENTS.md` Adapters) live in [`agent-guide/`](./agent-guide/). Pack with `npm run pack:agent-guide` (zip on GitHub Releases for `v*` tags). Details: [`docs/adr/0001-agent-guide-pack.md`](./docs/adr/0001-agent-guide-pack.md).
+Redistributable instructions for shell-capable agents (Agent Guide + Cursor / Claude Code / `AGENTS.md` Adapters) live in [`agent-guide/`](./agent-guide/). Pack with `npm run pack:agent-guide` (zip on GitHub Releases for `v*` tags). Details: [`docs/adr/0001-agent-guide-pack.md`](./docs/adr/0001-agent-guide-pack.md).
 
 ## See also
 
 - [`docs/cli.md`](./docs/cli.md) — Output shapes, v1 limits, full CLI reference
 - [`agent-guide/`](./agent-guide/) — Agent Guide pack
-- [`CONTEXT.md`](./CONTEXT.md) — Domain language
+- [`GLOSSARY.md`](./GLOSSARY.md) — Domain language
 - [`INCEPTION.md`](./INCEPTION.md) — Problem, vision, scope
 - [`FEATURES.md`](./FEATURES.md) — Shipped / won’t; backlog is [GitHub issues](https://github.com/olexmal/mcpx/issues)
 - [`docs/adr/0001-agent-guide-pack.md`](./docs/adr/0001-agent-guide-pack.md) — Agent Guide pack ADR
