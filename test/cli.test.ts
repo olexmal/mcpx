@@ -1,9 +1,10 @@
+import { spawnSync } from "node:child_process";
 import { access, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { runMcpx } from "./helpers/run-mcpx.js";
+import { cliPath, runMcpx } from "./helpers/run-mcpx.js";
 import {
   startStubHttpMcp,
   type StubHttpMcpHandle,
@@ -1943,6 +1944,11 @@ describe("mcpx doctor (CLI wiring)", () => {
 });
 
 describe("mcpx call-tool --args-file / stdin", () => {
+  // The TTY case needs util-linux `script` to allocate a pseudo-terminal.
+  const ttyScriptAvailable =
+    process.platform === "linux" &&
+    spawnSync("which", ["script"]).status === 0;
+
   const stubPath = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     "fixtures/stub-mcp-server.mjs",
@@ -2040,6 +2046,41 @@ describe("mcpx call-tool --args-file / stdin", () => {
     expect(result.stderr).toContain(`Cannot read --args-file ${missing}`);
     expect(result.stderr).not.toMatch(/connect|spawn|Connection closed/i);
   });
+
+  it.skipIf(!ttyScriptAvailable)(
+    "fails immediately when --args-file - runs on a terminal",
+    async () => {
+      const { configPath } = await writeConfig({ broken: brokenServer });
+      const cmd = [
+        process.execPath,
+        cliPath,
+        "call-tool",
+        "-s",
+        "broken",
+        "-t",
+        "echo",
+        "--args-file",
+        "-",
+      ]
+        .map((arg) => `'${arg.replace(/'/g, `'\\''`)}'`)
+        .join(" ");
+
+      // util-linux `script` runs the command on a pseudo-terminal, so the
+      // CLI sees stdin as a TTY. Its output (including stderr) lands on stdout.
+      const result = spawnSync("script", ["-qec", cmd, "/dev/null"], {
+        env: { ...process.env, MCPX_CONFIG: configPath },
+        encoding: "utf8",
+        input: "",
+        timeout: 15_000,
+      });
+      expect(result.error).toBeUndefined();
+      expect(result.status).not.toBe(0);
+      expect(result.stdout).toMatch(
+        /--args-file - expects piped input on stdin/,
+      );
+      expect(result.stdout).not.toMatch(/connect|spawn|Connection closed/i);
+    },
+  );
 
   it("fails on empty piped stdin", async () => {
     const { configPath } = await writeConfig({ broken: brokenServer });
