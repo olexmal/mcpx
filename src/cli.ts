@@ -2,6 +2,8 @@
 import { Command } from "commander";
 import {
   assertValidTransport,
+  hasCommand,
+  hasUrl,
   loadServers,
   resolveConfigPath,
   resolvePurpose,
@@ -40,7 +42,7 @@ function activeConfigPath(): string {
 
 const server = program
   .command("server")
-  .description("Manage configured MCP Servers (list | add | remove)");
+  .description("Manage Servers (list | add | update | remove)");
 
 server
   .command("list")
@@ -98,7 +100,7 @@ type AddOpts = {
   fromClipboard?: boolean;
 };
 
-function hasFlagTransport(opts: AddOpts): boolean {
+function hasAnyFieldFlag(opts: AddOpts): boolean {
   return (
     opts.description !== undefined ||
     opts.command !== undefined ||
@@ -181,7 +183,7 @@ server
       }
 
       if (fromFile || fromClipboard) {
-        if (hasFlagTransport(opts)) {
+        if (hasAnyFieldFlag(opts)) {
           throw new Error(
             "Cannot combine --from-file/--from-clipboard with --command/--url/--args/--env/--headers/--description",
           );
@@ -213,6 +215,86 @@ server
       }
       delete servers[name];
       saveServers(servers, configPath);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      writeError(message);
+    }
+  });
+
+type UpdateOpts = Omit<AddOpts, "name" | "fromFile" | "fromClipboard">;
+
+function updateFromFlags(name: string, opts: UpdateOpts): void {
+  if (!hasAnyFieldFlag(opts)) {
+    throw new Error(
+      "Nothing to update: pass at least one field flag (--description, --command, --args, --env, --url, --headers)",
+    );
+  }
+
+  const configPath = activeConfigPath();
+  const servers = loadServers(configPath);
+  if (!Object.prototype.hasOwnProperty.call(servers, name)) {
+    throw new Error(`Server not found (unknown name): ${name}`);
+  }
+
+  const current = servers[name]!;
+  const stdio = hasCommand(current);
+  const http = hasUrl(current);
+
+  // A Server's transport cannot be switched in place; remove + add instead.
+  if (opts.command !== undefined && http) {
+    throw new Error(
+      `Cannot set --command on HTTP Server "${name}"; transport cannot be switched in place. Use server remove, then server add.`,
+    );
+  }
+  if (opts.url !== undefined && stdio) {
+    throw new Error(
+      `Cannot set --url on stdio Server "${name}"; transport cannot be switched in place. Use server remove, then server add.`,
+    );
+  }
+
+  const entry: ServerConfig = { ...current };
+  if (opts.description !== undefined) {
+    entry.description = opts.description;
+  }
+  if (opts.command !== undefined) {
+    entry.command = opts.command;
+  }
+  if (opts.url !== undefined) {
+    entry.url = opts.url;
+  }
+  const args = parseJsonFlag("args", opts.args, "array");
+  if (args !== undefined) {
+    entry.args = args;
+  }
+  const env = parseJsonFlag("env", opts.env, "object");
+  if (env !== undefined) {
+    entry.env = env;
+  }
+  const headers = parseJsonFlag("headers", opts.headers, "object");
+  if (headers !== undefined) {
+    entry.headers = headers;
+  }
+
+  assertValidTransport(entry);
+  servers[name] = entry;
+  saveServers(servers, configPath);
+}
+
+server
+  .command("update")
+  .description(
+    "Change fields of a configured Server without remove + add (only the flags given change)",
+  )
+  .argument("<name>", "Server name")
+  .option("--description <text>", "Purpose")
+  .option("--command <cmd>", "Stdio command")
+  .option("--args <json>", "Stdio args as a JSON array string")
+  .option("--env <json>", "Stdio env as a JSON object string")
+  .option("--url <url>", "Streamable HTTP URL")
+  .option("--headers <json>", "HTTP headers as a JSON object string")
+  .action((name: string, opts: UpdateOpts) => {
+    try {
+      updateFromFlags(name, opts);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       writeError(message);

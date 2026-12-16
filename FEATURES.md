@@ -9,7 +9,7 @@ Shipped behavior detail: [`INCEPTION.md`](./INCEPTION.md), [`docs/cli.md`](./doc
 ## Shipped
 
 - **Named Servers in Config** — `mcpServers` map with optional Purpose (`description`).
-- **Server management** — `server list` / `add` (flags, `--from-file`, `--from-clipboard`) / `remove`.
+- **Server management** — `server list` / `add` (flags, `--from-file`, `--from-clipboard`) / `update` (change fields in place; transport cannot switch) / `remove`.
 - **Tool loop** — `list-tools` and `call-tool` with required `-s` / `--server`.
 - **`call-tool` arg validation** — After connect, list Tools, reject unknown Tool, validate `--args` against live `inputSchema` (full JSON Schema + formats; no remote `$ref` fetch) before calling. See [#16](https://github.com/olexmal/mcpx/issues/16).
 - **Transports** — stdio (`command` / `args` / `env`) and Streamable HTTP (`url` / `headers`).
